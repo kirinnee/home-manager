@@ -27,18 +27,18 @@ FY_FROM_MAIN=(GROQ_API_KEY MINIMAX_API_KEY DEEPSEEK_API_KEY ZAI_API_KEY_A ZAI_AP
 dry=0 force=0 do_files=1 do_fy=1
 for a in "$@"; do
   case "$a" in
-    --dry-run) dry=1 ;;
-    --force) force=1 ;;
-    --fy-only) do_files=0 ;;
-    --files-only) do_fy=0 ;;
-    -h | --help)
-      sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
-      exit 0
-      ;;
-    *)
-      echo "unknown option: $a" >&2
-      exit 2
-      ;;
+  --dry-run) dry=1 ;;
+  --force) force=1 ;;
+  --fy-only) do_files=0 ;;
+  --files-only) do_fy=0 ;;
+  -h | --help)
+    sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    exit 0
+    ;;
+  *)
+    echo "unknown option: $a" >&2
+    exit 2
+    ;;
   esac
 done
 

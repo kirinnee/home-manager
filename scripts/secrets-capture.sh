@@ -25,17 +25,17 @@ export SOPS_AGE_KEY_FILE="${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}"
 dry=0 do_files=1 do_fy=1
 for a in "$@"; do
   case "$a" in
-    --dry-run) dry=1 ;;
-    --files-only) do_fy=0 ;;
-    --fy-only) do_files=0 ;;
-    -h | --help)
-      sed -n "2,15p" "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
-      exit 0
-      ;;
-    *)
-      echo "unknown option: $a" >&2
-      exit 2
-      ;;
+  --dry-run) dry=1 ;;
+  --files-only) do_fy=0 ;;
+  --fy-only) do_files=0 ;;
+  -h | --help)
+    sed -n "2,15p" "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    exit 0
+    ;;
+  *)
+    echo "unknown option: $a" >&2
+    exit 2
+    ;;
   esac
 done
 
@@ -74,7 +74,11 @@ if [ "$do_files" -eq 1 ]; then
       continue
     fi
     # base64 keeps binary files and newlines intact; the JSON quotes make it a sops string.
-    { printf '"'; base64 -w0 "$path"; printf '"'; } |
+    {
+      printf '"'
+      base64 -w0 "$path"
+      printf '"'
+    } |
       sops set --value-stdin "$OPS" "[\"files\"][\"$id\"]"
     echo "  [captured]  $id  ($(wc -c <"$path") bytes)"
     captured=$((captured + 1))
