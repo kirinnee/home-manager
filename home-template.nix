@@ -858,6 +858,14 @@ rec {
           wtShell = lib.mkOrder 5000 ''
             if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
           '';
+          # Agents get the real ls: a listing through eza can hang for hours in
+          # their shells. After Home Manager's own aliases (order 1100), or the
+          # alias would come back.
+          agentShell = lib.mkOrder 5200 ''
+            if [[ -n "''${FY_SESSION_ID:-}''${CLAUDECODE:-}" ]]; then
+              unalias ls 2>/dev/null || true
+            fi
+          '';
           # Initialize zoxide LAST so its chpwd hook stays after zsh-autocomplete,
           # fzf and wt. Otherwise zoxide's doctor warns it isn't initialized at
           # the end of the shell config.
@@ -880,6 +888,7 @@ rec {
           initExtraFirst
           zshConfig
           wtShell
+          agentShell
           zoxideShell
         ];
 
