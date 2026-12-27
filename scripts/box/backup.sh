@@ -43,22 +43,43 @@ done
 export RESTIC_PASSWORD AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
 export RESTIC_REPOSITORY="s3:https://$ACCOUNT_ID.r2.cloudflarestorage.com/$BUCKET"
 
-if ! restic cat config >/dev/null 2>&1; then
+# Two machines share this repository and their timers overlap: while one prunes it holds an exclusive lock.
+# So wait for the lock, and create a repository ONLY when restic says there is none (exit 10). Any other error
+# (lock, network, password) must stop loudly, never fall through to `restic init`.
+LOCK_WAIT=(--retry-lock 1h)
+rc=0
+restic "${LOCK_WAIT[@]}" cat config >/dev/null || rc=$?
+case "$rc" in
+0) ;;
+10)
   echo "🆕 Initializing restic repository in R2 bucket '$BUCKET'..."
   restic init
-fi
+  ;;
+*)
+  echo "❌ Cannot open the backup repository (restic exit $rc). Nothing was backed up."
+  exit "$rc"
+  ;;
+esac
 
 echo "💾 Backing up $TARGET..."
-restic backup "$TARGET" \
+rc=0
+restic "${LOCK_WAIT[@]}" backup "$TARGET" \
   --exclude '**/node_modules' \
   --exclude '**/.direnv' \
   --exclude '**/target/debug' \
   --exclude '**/target/release' \
   --exclude '**/.terraform' \
   --exclude '**/dist' \
-  --exclude '**/.next'
+  --exclude '**/.next' || rc=$?
+# Exit 3 = the snapshot was saved, but some files could not be read. Say so and go on to the cleanup.
+if [ "$rc" -eq 3 ]; then
+  echo "⚠️ Snapshot saved, but some files could not be read (see above)."
+elif [ "$rc" -ne 0 ]; then
+  echo "❌ Backup failed (restic exit $rc)."
+  exit "$rc"
+fi
 
 echo "🧹 Pruning: keep last 7 daily snapshots..."
-restic forget --keep-daily 7 --prune
+restic "${LOCK_WAIT[@]}" forget --keep-daily 7 --prune
 
 echo "✅ Backup complete: $(restic snapshots --json | yq 'length') snapshots in repo."
