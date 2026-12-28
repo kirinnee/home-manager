@@ -4,11 +4,11 @@ The box is healthy again. Backups ran on 7 of 7 nights.
 
 ## Status
 
-| Part     | State  | Since  |
-| -------- | ------ | ------ |
-| Backup   | Green  | Dec 22 |
-| Obsidian | Green  | Dec 1  |
-| CI       | Red    | Oct 8  |
+| Part     | State | Since  |
+| -------- | ----- | ------ |
+| Backup   | Green | Dec 22 |
+| Obsidian | Green | Dec 1  |
+| CI       | Red   | Oct 8  |
 
 ## To do
 
@@ -23,7 +23,7 @@ The box is healthy again. Backups ran on 7 of 7 nights.
 home-manager/
   flake.nix
   scripts/
-    backup.sh  (new)
+    backup.sh  (changed)
     restore.sh  (new)
 ```
 
