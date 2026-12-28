@@ -43,7 +43,7 @@ jobs:
             namespacelabs: false
             enabled: ${{ inputs.darwin-x86_64 }}
             os:
-              - macos-13
+              - macos-15-intel
           - name: MacOS aarch64
             namespacelabs: false
             enabled: ${{ inputs.darwin-aarch64 }}
@@ -56,6 +56,7 @@ jobs:
         if: ${{ matrix.platform.enabled }}
         with:
           namespacelabs: ${{ matrix.platform.namespacelabs }}
+          attic: 'true'
           attic-token: ${{ secrets.ATTIC_TOKEN }}
       # Build and Push Shell
       - name: Build and Push Shell
